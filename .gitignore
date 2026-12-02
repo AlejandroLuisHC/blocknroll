@@ -15,19 +15,13 @@ dist-ssr
 .env
 ARCHITECTURE.md
 
-# Agents
-.agents
-.agents/*
-.codex
-.codex/*
-!/.codex/
-!/.codex/agents/
-/.codex/agents/*
-!/.codex/agents/brand-reviewer.toml
-.codex-attachments
-.codex-attachments/*
-.impeccable
-.impeccable/*
+# Local development agents and tools
+AGENTS.md
+.agents/
+.codex/
+.codex-attachments/
+.impeccable/
+PRODUCT.md
 product.md
 skills-lock.json
 
