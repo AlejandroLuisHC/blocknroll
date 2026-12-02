@@ -1,4 +1,10 @@
 # Changelog
+## [0.8.0] (2026-12-02)
+### Features
+
+- Introduce brand image and style guide for consistent branding across all Social Media and website
+- Restyle and improve the website's UI and UX for better user experience and accessibility
+
 ## [0.7.0] (2026-11-15)
 ### Features
 

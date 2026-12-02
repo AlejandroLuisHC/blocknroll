@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, type Ref } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight, ChevronDown, Clock3, MapPin } from "lucide-react";
+import { CLUB_NAME } from "../constants/club";
 import { LEAGUE_COPY } from "../content/league";
 import { useLeague } from "../hooks/useLeague";
 import { languagePath, type SiteLanguage } from "../seo/site";
@@ -10,13 +11,21 @@ const locale = { es: "es-ES", ca: "ca-ES", en: "en-GB" };
 const todayInBarcelona = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid" }).format(new Date());
 const complete = (fixture: LeagueFixture) => fixture.won !== null && fixture.lost !== null;
 
+function teamCategory(label: string | null) {
+  const name = label?.normalize("NFD").replace(/\p{M}/gu, "") ?? "";
+  const women = /\b(?:femenin[oa]s?|femeni(?:nes|ns)?|women|female)\b/i.test(name);
+  const men = /\b(?:masculin[oa]s?|masculi(?:nes|ns)?|men|male)\b/i.test(name);
+  if (women === men) return undefined;
+  return women ? "women" : "men";
+}
+
 function Fixture({ fixture, language, today }: { fixture: LeagueFixture; language: SiteLanguage; today: string }) {
   const copy = LEAGUE_COPY[language];
   const status = fixture.status ?? (complete(fixture) ? "final" : fixture.date < today ? "pendingResult" : "scheduled");
   const date = new Date(fixture.date + "T12:00:00Z");
   const location = [fixture.venue, fixture.address].filter(Boolean).join(" · ");
   return (
-    <li className="league-fixture">
+    <li className="league-fixture" data-team-category={teamCategory(fixture.team)}>
       <div className="fixture-main">
         <time className="fixture-date" dateTime={fixture.date} aria-label={new Intl.DateTimeFormat(locale[language], { dateStyle: "full", timeZone: "UTC" }).format(date)}>
           <span className="fixture-month">{new Intl.DateTimeFormat(locale[language], { month: "short", timeZone: "UTC" }).format(date)} {date.getUTCFullYear()}</span>
@@ -25,20 +34,23 @@ function Fixture({ fixture, language, today }: { fixture: LeagueFixture; languag
         </time>
         <div className="fixture-teams">
           <p className="fixture-team">{fixture.team}</p>
-          <p className="fixture-club">Block n’ Roll</p>
+          <p className="fixture-club">{CLUB_NAME}</p>
           <h3><span className="fixture-vs">{copy.vs} </span>{fixture.opponent}</h3>
-          {(fixture.phase || fixture.round) && <p>{[fixture.phase, fixture.round && `${copy.round} ${fixture.round}`].filter(Boolean).join(" · ")}</p>}
+          {(fixture.phase || fixture.round) && <p className="fixture-phase">{[fixture.phase, fixture.round && `${copy.round} ${fixture.round}`].filter(Boolean).join(" · ")}</p>}
           <div className="fixture-meta"><span className="fixture-time"><Clock3 size={15} aria-hidden="true" />{fixture.time ?? copy.timePending}</span>
             <span className="fixture-status" data-status={status}>{copy[status]}</span>
           </div>
-          {fixture.status !== "cancelled" && (fixture.won !== null || fixture.lost !== null) && <>
+          {fixture.status !== "cancelled" && (fixture.won !== null || fixture.lost !== null) && (
             <div className="fixture-result">
-            <p className="fixture-score" aria-label={`Block n’ Roll: ${fixture.won ?? copy.pending}; ${fixture.opponent}: ${fixture.lost ?? copy.pending}`}>
-              {fixture.won ?? "—"}<span aria-hidden="true">–</span>{fixture.lost ?? "—"}
-            </p>
-            <span>{copy.games}</span>
+              <p className="sr-only">
+                {`${copy.games}. ${CLUB_NAME}: ${fixture.won ?? copy.pending}. ${fixture.opponent}: ${fixture.lost ?? copy.pending}.`}
+              </p>
+              <p className="fixture-score" aria-hidden="true">
+                {fixture.won ?? "—"}<span>–</span>{fixture.lost ?? "—"}
+              </p>
+              <span aria-hidden="true">{copy.games}</span>
             </div>
-          </>}
+          )}
         </div>
       </div>
       <div className="fixture-location">
@@ -66,7 +78,7 @@ function Standings({ rows, language }: { rows: LeagueStanding[]; language: SiteL
     const label = [group[0].competition, group[0].category, group[0].group].filter(Boolean).join(" · ");
     return <div className="league-table-wrap" key={key} role="region" aria-label={label || copy.standings} tabIndex={0}>
       <table className="league-table">
-        <caption>{label || copy.standings}</caption>
+        <caption data-team-category={teamCategory(group[0].category)}>{label || copy.standings}</caption>
         <thead><tr>{[copy.position, copy.club, copy.points, copy.played, copy.won, copy.lost].map((title) => <th scope="col" key={title}>{title}</th>)}</tr></thead>
         <tbody>{[...group].sort((a, b) => a.position - b.position).map((row, index) => <tr key={index}>
           <td>{row.position}</td><th scope="row">{row.team}</th>{[row.points, row.played, row.won, row.lost].map((value, cell) => <td key={cell}>{value ?? "—"}</td>)}
@@ -76,7 +88,7 @@ function Standings({ rows, language }: { rows: LeagueStanding[]; language: SiteL
   })}<p className="league-table-hint">{copy.scrollTable}</p><p className="league-note">{copy.standingsNote}</p></>;
 }
 
-export default function LeaguePage({ language }: { language: SiteLanguage }) {
+export default function LeaguePage({ language, headingRef }: { language: SiteLanguage; headingRef?: Ref<HTMLHeadingElement> }) {
   const copy = LEAGUE_COPY[language];
   const { state, retry } = useLeague();
   const [team, setTeam] = useState("");
@@ -97,7 +109,7 @@ export default function LeaguePage({ language }: { language: SiteLanguage }) {
         <Link className="text-link league-back" to={languagePath(language)}><ArrowLeft size={17} aria-hidden="true" />{copy.home}</Link>
         {seasonLabel && <p className="league-season">{copy.season} {seasonLabel}</p>}
         </div>
-        <h1>{copy.title}</h1>
+        <h1 ref={headingRef} tabIndex={-1}>{copy.title}</h1>
       </div>
     </header>
     <div className="shell league-content">

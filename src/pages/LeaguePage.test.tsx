@@ -23,7 +23,9 @@ it("filters teams, distinguishes pending from zero, and reveals pending lineups"
   const user = userEvent.setup();
   show();
   expect(await screen.findByRole("heading", { name: /Club de prueba Norte/ })).toBeInTheDocument();
-  expect(screen.getByLabelText("Block n’ Roll: 0; Club de prueba Sur: 3")).toBeInTheDocument();
+  const result = screen.getByText("Partidos. Block n’ Roll: 0. Club de prueba Sur: 3.");
+  expect(result).toBeInTheDocument();
+  expect(result.parentElement?.querySelector(".fixture-score")).toHaveAttribute("aria-hidden", "true");
   expect(screen.getByText("Resultado pendiente")).toBeInTheDocument();
   const fixture = screen.getByRole("heading", { name: /Club de prueba Norte/ }).closest("li")!;
   await user.click(within(fixture).getByText("Alineación de Block n’ Roll"));
@@ -49,6 +51,26 @@ it.each([
   expect(within(fixture).getAllByRole("term").map(term => term.textContent)).toEqual(pairs.map((_, index) => `Pareja ${index + 1}`));
   expect(within(fixture).getByText("Pareja ficticia")).toBeInTheDocument();
   expect(within(fixture).getAllByText("Pendiente")).toHaveLength(pairs.length - 1);
+});
+
+it("marks only explicit women's or men's team labels, including Catalan and English names", async () => {
+  const teams = [
+    { name: "1ª Catalana Femenina", category: "women" },
+    { name: "2ª Nacional Masculino", category: "men" },
+    { name: "Equip femení", category: "women" },
+    { name: "Men’s team", category: "men" },
+    { name: "Equipo femenino y masculino", category: null },
+    { name: "Equipo de prueba", category: null },
+  ];
+  vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ ...data, fixtures: teams.map(({ name }, index) => ({
+    ...base, id: String(index), team: name, opponent: "Club " + index,
+  })) }));
+  show();
+  await screen.findByText(teams[0].name, { selector: ".fixture-team" });
+  for (const { name, category } of teams) {
+    const fixture = screen.getByText(name, { selector: ".fixture-team" }).closest("li");
+    expect(fixture?.getAttribute("data-team-category")).toBe(category);
+  }
 });
 
 it("shows a recoverable error and can retry", async () => {
@@ -91,13 +113,13 @@ it("keeps postponed fixtures in the agenda and displays partial scores, directio
   expect(within(agenda).getByText("Aplazado")).toBeInTheDocument();
   expect(within(fixture).getByText("Fase de prueba · Jornada 2")).toBeInTheDocument();
   expect(within(fixture).getByText("10:30")).toBeInTheDocument();
-  expect(within(fixture).getByLabelText("Block n’ Roll: Pendiente; Club aplazado: 2")).toBeInTheDocument();
-  expect(screen.getByLabelText("Block n’ Roll: 1; Club parcial: Pendiente")).toBeInTheDocument();
+  expect(within(fixture).getByText("Partidos. Block n’ Roll: Pendiente. Club aplazado: 2.")).toBeInTheDocument();
+  expect(screen.getByText("Partidos. Block n’ Roll: 1. Club parcial: Pendiente.")).toBeInTheDocument();
   expect(within(fixture).getByRole("link", { name: "Cómo llegar" })).toHaveAttribute("href", "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("Pista ficticia · Dirección ficticia"));
   expect(within(fixture).getByText("Pareja ficticia")).toBeInTheDocument();
   const cancelled = screen.getByRole("heading", { name: /Club cancelado/ }).closest("li")!;
   expect(within(cancelled).getByText("Cancelado")).toBeInTheDocument();
-  expect(within(cancelled).queryByLabelText(/Block n’ Roll:/)).not.toBeInTheDocument();
+  expect(within(cancelled).queryByText(/Partidos\. Block n’ Roll:/)).not.toBeInTheDocument();
 });
 
 it("groups published standings and orders positions while distinguishing zero from pending statistics", async () => {
@@ -109,10 +131,13 @@ it("groups published standings and orders positions while distinguishing zero fr
   ] }));
   show();
   const table = await screen.findByRole("table", { name: "Competición de prueba · Femenina · Grupo de prueba" });
+  expect(table.querySelector("caption")).toHaveAttribute("data-team-category", "women");
   const rows = within(table).getAllByRole("row");
   expect(within(rows[1]).getByRole("rowheader")).toHaveTextContent("Club primero");
   expect(within(rows[1]).getByRole("cell", { name: "0" })).toBeInTheDocument();
   expect(within(rows[2]).getByRole("rowheader")).toHaveTextContent("Club segundo");
   expect(within(rows[2]).getAllByRole("cell", { name: "—" })).toHaveLength(4);
-  expect(screen.getByRole("table", { name: "Clasificación" })).toHaveTextContent("Club sin grupo");
+  const uncategorized = screen.getByRole("table", { name: "Clasificación" });
+  expect(uncategorized).toHaveTextContent("Club sin grupo");
+  expect(uncategorized.querySelector("caption")).not.toHaveAttribute("data-team-category");
 });

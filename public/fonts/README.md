@@ -1,15 +1,16 @@
 # Fuentes locales
 
 - **Feast of Flesh BB**: archivos existentes del proyecto, reservados para marca y firmas fijas. No contienen las vocales acentuadas necesarias para español y catalán.
-- **Barlow Condensed Black Italic**: titulares traducibles de carácter deportivo, fuerte y compacto. Fuente de Jeremy Tribby, obtenida del [repositorio oficial de Google Fonts](https://github.com/google/fonts/tree/main/ofl/barlowcondensed). El WOFF2 conserva todos los glifos del TTF original; se convirtió con FontTools sin modificar los contornos ni eliminar caracteres. Licencia: [BarlowCondensed-OFL.txt](BarlowCondensed-OFL.txt).
-- **Barlow Regular y SemiBold**: texto, información y controles. Licencia: [Barlow-OFL.txt](Barlow-OFL.txt).
+- **Big Shoulders Display Bold** para titulares en mayúsculas. [WOFF2 original de XO Type Co](https://github.com/xotypeco/big_shoulders/blob/8ba99c9e347396d828b263b8b818269cb99eb27c/Big-Shoulders/fonts/webfonts/BigShouldersDisplay-Bold.woff2). [Licencia OFL](BigShouldersDisplay-OFL.txt).
+- **JetBrains Mono Bold** para fechas, horas, tarifas, etiquetas y categorías. [WOFF2 original de JetBrains](https://github.com/JetBrains/JetBrainsMono/blob/19371302b95d218af43299bce79ddbddd0bc364d/fonts/webfonts/JetBrainsMono-Bold.woff2). [Licencia OFL](JetBrainsMono-OFL.txt).
+- **Barlow Regular y SemiBold** para párrafos y controles. [Licencia OFL](Barlow-OFL.txt).
 
-Barlow Condensed incluye ÁÉÍÓÚ, ÀÈÒ, ÏÜ, ÑÇ, sus minúsculas y el punto volado. Se ha comprobado también la cobertura de los titulares actuales en español, catalán e inglés. Mantener la ortografía original en las traducciones.
+Las dos variantes Bold se declaran con peso CSS 700. Ambas incluyen ÁÉÍÓÚ, ÀÈÒ, ÏÜ, ÑÇ, sus minúsculas y el punto volado. Las traducciones conservan la ortografía original.
 
-Regular y SemiBold se sirven en WOFF2 (38.456 y 39.788 bytes), conservando los TTF originales como respaldo. El HTML precarga las cuatro fuentes usadas en el primer viewport; sus URL coinciden con las declaraciones CSS para evitar descargas duplicadas.
+El HTML precarga Feast of Flesh, Big Shoulders Display y las dos caras de Barlow. Regular y SemiBold se sirven en WOFF2 con los TTF originales como respaldo. JetBrains Mono se solicita al usarse. Todas las fuentes se sirven desde el propio sitio.
 
 Las reservas locales de `src/styles/global/font-fallbacks.css` ajustan ancho, ascendente, descendente e interlineado. Se calcularon con las métricas de estos archivos y el texto publicado en español, catalán e inglés. Arial/Arial Narrow cubren sistemas que las incluyen; Roboto cubre dispositivos Android que permiten resolver esas fuentes locales. Las familias genéricas siguen disponibles si no existen. Las reservas no descargan fuentes adicionales y son aproximaciones para textos nuevos.
 
-Los anchos del texto del hero conservan su medida con Barlow mediante `em`: 17ch de SemiBold equivalen a 9.656em, y 33ch/36ch de Regular a 18.645em/20.34em. Esto evita que la anchura del carácter cero de la reserva cambie la longitud de línea durante la carga.
+La entradilla de portada mide 18.645em en escritorio y 20.34em en móvil. Así conserva el equivalente a 33 y 36 caracteres de Barlow sin depender del ancho del cero en la fuente de reserva.
 
-Para regenerar WOFF2 y comprobar que se conserva la cobertura y el espaciado: `python scripts/prepare-fonts.py` (requiere `fonttools[woff]`, usado con FontTools 4.68.0). Para recalcular reservas, añadir `--arial-dir` con el directorio de fuentes del sistema y, opcionalmente, `--roboto` y `--roboto-italic` con referencias oficiales de esas familias. Las fuentes del sistema no se copian ni se redistribuyen. Roboto se obtuvo de [Google Fonts](https://github.com/google/fonts/tree/main/ofl/roboto) solo para calcular las métricas. Método: [Chrome, Improved font fallbacks](https://developer.chrome.com/blog/font-fallbacks).
+Para regenerar los WOFF2 de Barlow, ejecuta `python scripts/prepare-fonts.py` con `fonttools[woff]`. El script comprueba la cobertura y el espaciado. Para recalcular las reservas, pasa `--arial-dir` con el directorio de fuentes del sistema y `--roboto` con la [referencia oficial de Roboto](https://github.com/google/fonts/tree/main/ofl/roboto). Las fuentes del sistema se usan localmente en el navegador.

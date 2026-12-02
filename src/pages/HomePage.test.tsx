@@ -30,7 +30,7 @@ it("introduces the club and life on court before training, preserving all anchor
   vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(null, { status: 204 }));
   render(<HomePage />);
 
-  expect(screen.getAllByRole("region").map((section) => section.id))
+  expect(screen.getAllByRole("region").map((section) => section.id).filter(Boolean))
     .toEqual(["home", "about", "gallery", "services", "contact"]);
   expect(await screen.findByText(/26\/27/)).toBeInTheDocument();
   expect(screen.getByText("40 €")).toBeInTheDocument();

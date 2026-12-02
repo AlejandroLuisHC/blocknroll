@@ -20,6 +20,10 @@ ARCHITECTURE.md
 .agents/*
 .codex
 .codex/*
+!/.codex/
+!/.codex/agents/
+/.codex/agents/*
+!/.codex/agents/brand-reviewer.toml
 .codex-attachments
 .codex-attachments/*
 .impeccable

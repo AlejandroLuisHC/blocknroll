@@ -1,11 +1,10 @@
 .site-header {
-  --focus: var(--signal);
   position: sticky;
   z-index: 3;
   top: 0;
-  color: var(--light);
-  background: var(--plum-deep);
-  border-bottom: 1px solid #5f4265;
+  color: var(--cream);
+  background: var(--ink);
+  border-bottom: 1px solid var(--on-dark-line);
 }
 
 .header-inner, .footer-inner {
@@ -53,7 +52,7 @@
   white-space: nowrap;
 }
 
-.site-nav a:hover { color: var(--signal); text-decoration: underline; }
+.site-nav a:hover { text-decoration: underline; }
 
 .site-nav .nav-league {
   position: relative;
@@ -61,20 +60,18 @@
   gap: .4rem;
   min-height: 3rem;
   padding: .35rem 1rem;
-  color: var(--plum-deep);
+  color: var(--cream);
 }
 
-.nav-league::before { position: absolute; z-index: -1; inset: 0; content: ""; background: var(--signal); transform: skewX(-16deg); transition: background-color 160ms ease; }
-.site-nav .nav-league:is(:hover, [aria-current="page"]) { color: var(--plum-deep); }
-.site-nav .nav-league:hover::before { background: var(--signal-hover); }
+.nav-league::before { position: absolute; z-index: -1; inset: 0; content: ""; background: var(--violet); transform: skewX(-16deg); transition: background-color 160ms ease; }
+.site-nav .nav-league:hover::before { background: var(--accent-hover); }
 .site-nav .nav-league[aria-current="page"] { text-decoration: underline; text-underline-offset: .25em; }
 
 .site-nav .nav-contact {
   gap: .5rem;
-  color: var(--signal);
 }
 
-.site-nav .nav-contact:hover { color: var(--signal-hover); }
+.site-nav .nav-contact svg { color: var(--violet); }
 
 .language-select {
   min-height: 2.75rem;
@@ -82,10 +79,9 @@
   padding: .15rem .45rem;
   border: 0;
   border-radius: 0;
-  color: var(--light);
-  background: var(--plum-deep);
-  font-size: .875rem;
-  font-weight: 700;
+  color: var(--cream);
+  background: var(--ink);
+  font: 700 .8125rem/1.4 var(--font-data);
 }
 
 .menu-toggle {
@@ -96,7 +92,7 @@
   place-items: center;
   border: 0;
   border-radius: 0;
-  color: var(--light);
+  color: var(--cream);
   background: transparent;
 }
 
@@ -106,32 +102,23 @@
   left: var(--gutter);
   z-index: 5;
   padding: .65rem 1rem;
-  background: var(--signal);
+  color: var(--cream);
+  background: var(--violet);
   transform: translateY(-150%);
 }
 
 .skip-link:focus { transform: translateY(0); }
 
 .site-footer {
-  --focus: var(--signal);
-  color: var(--paper);
-  background: var(--plum-deep);
+  color: var(--cream);
+  background: var(--ink);
   padding-block: 3rem;
 }
 
 .site-footer p {
   margin-top: .6rem;
-  color: #e6d8ec;
+  color: var(--on-dark-muted);
   font-size: .9rem;
-}
-
-.footer-signoff {
-  padding-bottom: 2rem;
-  margin-bottom: 2rem;
-  border-bottom: 1px solid #6f5b76;
-  color: var(--light);
-  font: 400 clamp(2.8rem, 10vw, 8.5rem)/1 var(--font-brand);
-  text-transform: uppercase;
 }
 
 .footer-links {
@@ -153,12 +140,12 @@
   min-width: 2.75rem;
 }
 
-.footer-top:hover { color: var(--signal); }
+.footer-top:hover { background: var(--on-dark-line); }
 
 .footer-languages { display: flex; gap: 1.5rem; margin-top: 1.25rem; }
-.footer-languages a { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: .875rem; }
+.footer-languages a { display: inline-flex; align-items: center; min-height: 2.75rem; font: 700 .8125rem/1.4 var(--font-data); }
 
-@media (max-width: 860px) {
+@media (max-width: 980px) {
   .header-inner {
     min-height: 4.15rem;
     display: grid;
@@ -178,13 +165,13 @@
     overscroll-behavior: contain;
     gap: 0;
     padding: .15rem var(--gutter) .6rem;
-    border-bottom: 1px solid var(--line);
-    background: var(--plum-deep);
+    border-bottom: 1px solid var(--on-dark-line);
+    background: var(--ink);
   }
 
   .site-nav[data-open="true"] { display: grid; }
 
-  .site-nav a { border-top: 1px solid var(--line); }
+  .site-nav a { border-top: 1px solid var(--on-dark-line); }
 
   .site-nav .nav-league { justify-content: space-between; margin-block: .4rem; border: 0; padding-inline: 1rem; }
   .nav-league::before { inset-inline: .5rem; }
@@ -193,7 +180,7 @@
 
   .menu-toggle { display: grid; }
 
-  .menu-toggle:hover { color: var(--signal); }
+  .menu-toggle:hover { background: var(--on-dark-line); }
 }
 
 @media (max-width: 540px) {
