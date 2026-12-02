@@ -25,8 +25,8 @@ const About = () => {
             <p className="club-signature" lang="en">We will Block n’ Roll!</p>
           </div>
         </div>
-        <div className="trainers">
-          <h3>{t("club.trainers")}</h3>
+        <section className="trainers" aria-labelledby="trainers-title">
+          <h3 id="trainers-title">{t("club.trainers")}</h3>
           <div className="trainer-grid">
             {TRAINER_PORTRAITS.map(({ name, portrait }) => (
               <figure key={name}>
@@ -36,7 +36,7 @@ const About = () => {
             ))}
           </div>
           <p className="trainer-credentials">{t("club.credentials")}</p>
-        </div>
+        </section>
       </div>
     </section>
   );

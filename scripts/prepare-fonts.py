@@ -58,7 +58,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--arial-dir", type=Path)
     parser.add_argument("--roboto", type=Path)
-    parser.add_argument("--roboto-italic", type=Path)
     args = parser.parse_args()
     for name in ("Barlow-Regular", "Barlow-SemiBold"):
         convert(name)
@@ -75,12 +74,12 @@ if __name__ == "__main__":
         return []
 
     body = " ".join(text for data in translations for text in strings(data))
-    display = "DE LA PISTA SALIÓ UN CLUB ASÍ SE VIVE EN LA ARENA NOS VEMOS EN LA ARENA LIGA DE CLUBES PRÓXIMOS ENCUENTROS RESULTADOS CLASIFICACIÓN CONOCE EL CLUB ESCRIU-NOS LLIGA DE CLUBS CLUBS LEAGUE UPCOMING FIXTURES GET IN TOUCH"
+    display = "VÓLEY PLAYA EN BARCELONA VÒLEI PLATJA A BARCELONA BEACH VOLLEYBALL IN BARCELONA DE LA PISTA SALIÓ UN CLUB ASÍ SE VIVE EN LA ARENA NOS VEMOS EN LA ARENA LIGA DE CLUBES PRÓXIMOS ENCUENTROS RESULTADOS CLASIFICACIÓN LLIGA DE CLUBS CLUBS LEAGUE UPCOMING FIXTURES GET IN TOUCH"
     brand = "BLOCK N’ ROLL WE WILL BLOCK N’ ROLL!"
     targets = [
         ("body", "Barlow-Regular.woff2", "arial.ttf", body, 400),
         ("body-bold", "Barlow-SemiBold.woff2", "arialbd.ttf", body, 700),
-        ("display", "BarlowCondensed-BlackItalic.woff2", "arialbi.ttf", display, 900),
+        ("display", "BigShouldersDisplay-Bold.woff2", "arialbd.ttf", display, 700),
         ("brand", "FEASFBRG.woff2", "arialbd.ttf", brand, 700),
     ]
     result = {}
@@ -88,9 +87,8 @@ if __name__ == "__main__":
         target = load(FONTS / name)
         if args.arial_dir:
             result[role + "-arial"] = fallback(target, load(args.arial_dir / arial), sample)
-            if role == "display" and (args.arial_dir / "arialnbi.ttf").exists():
-                result[role + "-arial-narrow"] = fallback(target, load(args.arial_dir / "arialnbi.ttf"), sample)
+            if role == "display" and (args.arial_dir / "arialnb.ttf").exists():
+                result[role + "-arial-narrow"] = fallback(target, load(args.arial_dir / "arialnb.ttf"), sample)
         if args.roboto:
-            reference = args.roboto_italic if role == "display" and args.roboto_italic else args.roboto
-            result[role + "-roboto"] = fallback(target, load(reference, weight), sample)
+            result[role + "-roboto"] = fallback(target, load(args.roboto, weight), sample)
     print(json.dumps(result, ensure_ascii=False, indent=2))

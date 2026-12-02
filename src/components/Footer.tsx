@@ -16,7 +16,6 @@ const Footer = () => {
 
   return (
     <footer className="site-footer">
-      <div className="shell footer-signoff" aria-hidden="true">Block n’ Roll</div>
       <div className="shell footer-inner">
         <div>
           <a className="wordmark" href={homePath + "#home"}>
