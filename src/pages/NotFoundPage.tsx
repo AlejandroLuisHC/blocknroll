@@ -13,7 +13,6 @@ const NotFoundPage = () => {
   }, [t]);
   return (
     <div className="shell section not-found">
-      <p className="eyebrow">404</p>
       <h1>{t("notFound.title")}</h1>
       <p>{t("notFound.text")}</p>
       <a className="button button-primary" href="/">{t("notFound.home")}</a>

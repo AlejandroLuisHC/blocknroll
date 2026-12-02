@@ -5,10 +5,15 @@
   font-display: swap;
 }
 @font-face {
-  font-family: "Barlow Condensed";
-  src: url("/fonts/BarlowCondensed-BlackItalic.woff2") format("woff2");
-  font-style: italic;
-  font-weight: 900;
+  font-family: "Big Shoulders Display";
+  src: url("/fonts/BigShouldersDisplay-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/JetBrainsMono-Bold.woff2") format("woff2");
+  font-weight: 700;
   font-display: swap;
 }
 @font-face {
@@ -25,64 +30,72 @@
 }
 :root {
   color-scheme: light;
-  --paper: #f5f3f7;
-  --light: #ffffff;
-  --sand: #f4dfc9;
-  --ink: #241e29;
-  --muted: #615969;
-  --line: #c9c0ce;
-  --signal: #ffb052;
-  --signal-hover: #ffc983;
-  --plum: #74265f;
-  --plum-deep: #291c2d;
-  --plum-light: #e6d8ec;
-  --focus: var(--plum);
+  --ink: #1b171f;
+  --cream: #f6f3ee;
+  --violet: #7442ff;
+  --gold: #ffc92c;
+  --lilac: #8058d2;
+  --accent-hover: color-mix(in srgb, var(--violet) 82%, var(--ink));
+  --surface: color-mix(in srgb, var(--cream) 65%, white);
+  --cream-shade: color-mix(in srgb, var(--cream) 95%, var(--ink));
+  --muted: color-mix(in srgb, var(--ink) 70%, var(--cream));
+  --line: color-mix(in srgb, var(--ink) 24%, var(--cream));
+  --field-border: color-mix(in srgb, var(--ink) 56%, var(--cream));
+  --on-dark-muted: color-mix(in srgb, var(--cream) 84%, var(--ink));
+  --on-dark-line: color-mix(in srgb, var(--cream) 28%, var(--ink));
+  --focus: var(--violet);
   --font-brand: "Feast of Flesh", "Feast Fallback", "Feast Fallback Android", sans-serif;
-  --font-display: "Barlow Condensed", "Barlow Condensed Narrow Fallback", "Barlow Condensed Fallback", "Barlow Condensed Fallback Android", "Barlow", sans-serif;
+  --font-display: "Big Shoulders Display", "Big Shoulders Narrow Fallback", "Big Shoulders Fallback", "Big Shoulders Fallback Android", "Barlow", sans-serif;
+  --font-data: "JetBrains Mono", ui-monospace, Consolas, monospace;
   --font-body: "Barlow", "Barlow Fallback", "Barlow Fallback Android", Arial, sans-serif;
+  --size-heading-page: clamp(2.125rem, 1.8rem + 1.5vw, 3.125rem);
+  --size-heading-section: clamp(1.8125rem, 1.6rem + 1.1vw, 2.625rem);
+  --size-heading-compact: clamp(1.625rem, 1.44rem + .8vw, 2rem);
+  --size-heading-detail: clamp(1.375rem, 1.26rem + .4vw, 1.625rem);
   --gutter: clamp(1.25rem, 5vw, 4rem);
   --section-space: clamp(3rem, 5.5vw, 5.5rem);
   --radius-control: .125rem;
   --radius-media: .75rem;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 4.75rem; scrollbar-color: var(--plum) var(--paper); scrollbar-gutter: stable; }
-body { margin: 0; font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.55; background: var(--paper); color: var(--ink); }
-::selection { background: var(--signal); color: var(--plum-deep); }
+html { scroll-behavior: smooth; scroll-padding-top: 4.75rem; scrollbar-color: var(--violet) var(--cream); scrollbar-gutter: stable; }
+body { margin: 0; font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.55; background: var(--cream); color: var(--ink); }
+::selection { background: var(--violet); color: var(--cream); }
 h1, h2, h3, p, dl, dd, figure { margin: 0; }
-h1, h2, h3 { line-height: 1.05; font-weight: 600; }
-h2 { max-inline-size: 16ch; font-size: clamp(2.5rem, 4.6vw, 4.5rem); letter-spacing: -.035em; text-wrap: balance; }
-.club-copy h2, .gallery h2, .contact-heading h2 { text-transform: uppercase; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.14; letter-spacing: -.005em; text-transform: uppercase; text-wrap: balance; }
+h1 { font-size: var(--size-heading-page); }
+h2 { max-inline-size: 24rem; font-size: var(--size-heading-section); }
+h3 { font-size: var(--size-heading-detail); }
 p, dd { overflow-wrap: break-word; }
 a { color: inherit; text-underline-offset: .23em; }
 a:hover { text-decoration-thickness: .13em; }
 img, video { display: block; max-width: 100%; }
 input, select, textarea, button { font: inherit; }
-input, textarea { caret-color: var(--plum); }
-a, button, summary, label, select { -webkit-tap-highlight-color: #74265f25; touch-action: manipulation; }
+input, textarea { caret-color: var(--violet); }
+a, button, summary, label, select { -webkit-tap-highlight-color: color-mix(in srgb, var(--violet) 16%, transparent); touch-action: manipulation; }
 button, select { cursor: pointer; }
 button:disabled { cursor: wait; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
 main:focus, section:focus { outline: none; }
 section[id], h2[id], :is(input, select, textarea, button, a) { scroll-margin-top: .75rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .shell { width: min(100% - 2 * var(--gutter), 79rem); margin-inline: auto; }
 .section { padding-block: var(--section-space); }
-.eyebrow { margin-bottom: 1rem; color: var(--muted); }
 .section-heading { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: end; gap: 1.75rem 4rem; margin-bottom: clamp(1.75rem, 3.5vw, 2.75rem); }
 .section-heading > p, .club-copy > p:not(.club-signature), .contact-heading > p { color: var(--muted); font-size: 1.125rem; line-height: 1.65; }
 .button, .text-link, .download-link { display: inline-flex; align-items: center; gap: .55rem; font-weight: 600; }
 .button { position: relative; isolation: isolate; justify-content: space-between; min-height: 3.25rem; padding: .8rem 1.25rem; border: 0; border-radius: 0; text-decoration: none; line-height: 1.25; }
-.button-primary { color: var(--plum-deep); background: transparent; font-family: var(--font-display); font-size: 1.375rem; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: .01em; }
-.button-primary::before { position: absolute; z-index: -1; inset: 0; content: ""; background: var(--signal); clip-path: polygon(0 0, 100% 0, 100% calc(100% - .65rem), calc(100% - .65rem) 100%, 0 100%); transition: background-color 160ms ease; }
-.button-primary:hover::before { background: var(--signal-hover); }
+.button-primary { color: var(--cream); background: transparent; font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; text-transform: uppercase; letter-spacing: .025em; }
+.button-primary::before { position: absolute; z-index: -1; inset: 0; content: ""; background: var(--violet); clip-path: polygon(0 0, 100% 0, 100% calc(100% - .65rem), calc(100% - .65rem) 100%, 0 100%); transition: background-color 160ms ease; }
+.button-primary:hover::before { background: var(--accent-hover); }
 .button:active { transform: translateY(1px); }
 .text-link { min-height: 2.75rem; }
 .not-found { min-height: 60vh; }
-.not-found h1 { max-width: 18ch; font-size: clamp(2.5rem, 6vw, 5rem); letter-spacing: -.03em; }
-.not-found > p:not(.eyebrow) { max-width: 50ch; margin-block: 1.5rem; }
+.not-found h1 { max-width: 32rem; }
+.not-found > p { max-width: 50ch; margin-block: 1.5rem; }
 :is(.button, .text-link, .download-link) svg { flex-shrink: 0; }
 @media (max-width: 720px) { .section-heading { grid-template-columns: 1fr; gap: 1rem; } }
-@media (max-width: 860px) { html { scroll-padding-top: 4.15rem; } }
+@media (max-width: 980px) { html { scroll-padding-top: 4.15rem; } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }

@@ -37,33 +37,30 @@
   line-gap-override: 0%;
 }
 @font-face {
-  font-family: "Barlow Condensed Narrow Fallback";
-  src: local("Arial Narrow Bold Italic"), local("ArialNarrow-BoldItalic");
-  font-style: italic;
-  font-weight: 900;
-  size-adjust: 82.7208%;
-  ascent-override: 120.8886%;
-  descent-override: 24.1777%;
+  font-family: "Big Shoulders Narrow Fallback";
+  src: local("Arial Narrow Bold"), local("ArialNarrow-Bold");
+  font-weight: 700;
+  size-adjust: 72.9631%;
+  ascent-override: 135.0682%;
+  descent-override: 29.3984%;
   line-gap-override: 0%;
 }
 @font-face {
-  font-family: "Barlow Condensed Fallback";
-  src: local("Arial Bold Italic"), local("Arial-BoldItalicMT");
-  font-style: italic;
-  font-weight: 900;
-  size-adjust: 67.8237%;
-  ascent-override: 147.4410%;
-  descent-override: 29.4882%;
+  font-family: "Big Shoulders Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 700;
+  size-adjust: 59.8225%;
+  ascent-override: 164.7372%;
+  descent-override: 35.8561%;
   line-gap-override: 0%;
 }
 @font-face {
-  font-family: "Barlow Condensed Fallback Android";
-  src: local("Roboto Black Italic"), local("Roboto-BlackItalic");
-  font-style: italic;
-  font-weight: 900;
-  size-adjust: 75.7043%;
-  ascent-override: 132.0928%;
-  descent-override: 26.4186%;
+  font-family: "Big Shoulders Fallback Android";
+  src: local("Roboto Bold"), local("Roboto-Bold");
+  font-weight: 700;
+  size-adjust: 65.3387%;
+  ascent-override: 150.8295%;
+  descent-override: 32.8290%;
   line-gap-override: 0%;
 }
 @font-face {

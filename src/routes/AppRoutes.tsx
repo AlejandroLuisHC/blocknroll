@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Navigate, Routes, Route, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { HomePage } from "../pages";
@@ -12,6 +12,8 @@ const LocalizedPage = () => {
   const { i18n } = useTranslation();
   const language = languageFromPath(pathname);
   const page = pageFromPath(pathname);
+  const previousPage = useRef(page);
+  const leagueHeading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     if (!language || !page) return;
@@ -20,12 +22,16 @@ const LocalizedPage = () => {
   }, [language, page, i18n]);
 
   useEffect(() => {
-    if (!hash) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    if (!hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      if (page === "league" && previousPage.current !== page) leagueHeading.current?.focus({ preventScroll: true });
+    }
+    previousPage.current = page;
   }, [page, hash]);
 
   if (pathname === "/es" || pathname === "/es/") return <Navigate to="/" replace />;
   if (!language || !page) return <NotFoundPage />;
-  if (page === "league") return <LeaguePage language={language} />;
+  if (page === "league") return <LeaguePage language={language} headingRef={leagueHeading} />;
   return page === "home" ? <HomePage /> : <LegalPage language={language} page={page} />;
 };
 

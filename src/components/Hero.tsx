@@ -1,6 +1,5 @@
 import { ArrowDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { CLUB_NAME } from "../constants/club";
 import type { ClubSeason } from "../types";
 
 const Hero = ({ onTrial, season }: { onTrial: () => void; season: ClubSeason | null | undefined }) => {
@@ -21,7 +20,6 @@ const Hero = ({ onTrial, season }: { onTrial: () => void; season: ClubSeason | n
           </picture>
         </figure>
         <div className="shell hero-content">
-          <p className="hero-brand" translate="no">{CLUB_NAME}</p>
           <h1 id="hero-title" className="hero-title">{t("hero.headline")} {t("hero.city")}</h1>
           <p className="hero-intro">{t("hero.community")}</p>
           <div className="hero-actions">

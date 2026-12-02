@@ -48,12 +48,13 @@ it("renders a missing page with noindex instead of a blank successful homepage",
   expect(screen.getByRole("link", { name: "Entrenamientos" })).toHaveAttribute("href", "/#services");
 });
 
-it("opens the league from the site navigation at the top of its own page", async () => {
+it("opens the league from the keyboard and focuses its page heading", async () => {
   const user = userEvent.setup();
   render(<MemoryRouter><MainLayout><AppRoutes /><HistoryControls /></MainLayout></MemoryRouter>);
   vi.mocked(window.scrollTo).mockClear();
-  await user.click(within(screen.getByRole("navigation", { name: "Navegación principal" })).getByRole("link", { name: "Liga de Clubes" }));
+  within(screen.getByRole("navigation", { name: "Navegación principal" })).getByRole("link", { name: "Liga de Clubes" }).focus();
+  await user.keyboard("{Enter}");
   expect(screen.getByTestId("path")).toHaveTextContent("/liga-clubes");
-  expect(screen.getByRole("heading", { level: 1, name: "Liga de Clubes" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { level: 1, name: "Liga de Clubes" })).toHaveFocus();
   expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, left: 0, behavior: "instant" });
 });
