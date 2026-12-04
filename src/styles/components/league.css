@@ -16,7 +16,7 @@
 .league-shortcut-details { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .2rem .65rem; grid-column: 1 / -1; }
 .league-shortcut .league-shortcut-team { font-size: .75rem; }
 .league-shortcut-time { display: flex; flex-wrap: wrap; gap: 0 .55rem; font: 700 .75rem/1.4 var(--font-data); }
-.league-shortcut .fixture-score { padding: .15rem .4rem; font-size: 1rem; }
+.league-shortcut .fixture-score { min-block-size: 2.75rem; padding: .15rem .4rem; font-size: 1rem; }
 .league-content { padding-bottom: var(--section-space); }
 .league-sections { display: flex; flex-wrap: wrap; gap: 0 clamp(.85rem, 4vw, 2rem); scroll-margin-top: .5rem; border-bottom: 1px solid var(--line); }
 .league-sections a { display: inline-flex; align-items: center; min-height: 3rem; padding-block: .25rem; border-bottom: 3px solid transparent; color: var(--ink); font-weight: 600; text-decoration: none; }
@@ -44,9 +44,10 @@
 .league-fixture { min-width: 0; border-bottom: 1px solid var(--line); background: var(--surface); }
 [data-team-category="women"] { --team-color: var(--violet); --team-text: var(--cream); }
 [data-team-category="men"] { --team-color: var(--gold); --team-text: var(--ink); }
-.fixture-summary { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 1.125rem; align-items: center; gap: .35rem 1rem; padding: .75rem .85rem; scroll-margin-top: .5rem; list-style: none; cursor: pointer; }
+.fixture-summary { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 1.125rem; align-items: center; gap: .35rem 1rem; padding: .75rem .85rem; scroll-margin-top: .5rem; }
+summary.fixture-summary { list-style: none; cursor: pointer; }
 .fixture-summary::-webkit-details-marker { display: none; }
-.fixture-summary:hover, .fixture-details[open] .fixture-summary { background: var(--cream); }
+summary.fixture-summary:hover, .fixture-details[open] .fixture-summary { background: var(--cream); }
 .fixture-summary:focus-visible { outline-offset: -3px; }
 .fixture-identity, .fixture-facts { min-width: 0; overflow-wrap: anywhere; }
 .fixture-identity { display: grid; gap: .15rem; }
@@ -56,15 +57,21 @@
 .fixture-opponent { font-size: 1.125rem; line-height: 1.2; font-weight: 700; }
 .fixture-vs { color: var(--muted); font-size: .875rem; }
 .fixture-facts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1rem; font: 700 .8125rem/1.45 var(--font-data); }
-.fixture-meta, .fixture-outcome, .fixture-result { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; }
+.fixture-meta, .fixture-outcome { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; }
 .fixture-outcome { margin-inline-start: auto; }
 .fixture-time { display: inline-flex; align-items: center; gap: .375rem; }
 .fixture-time svg { flex-shrink: 0; }
+.fixture-host { padding: .08rem .35rem; background: var(--cream-shade); color: var(--ink); }
 .fixture-status { color: var(--muted); }
 .fixture-status[data-status="postponed"], .fixture-status[data-status="cancelled"] { color: var(--violet); }
-.fixture-result { color: var(--muted); }
-.fixture-score { display: flex; align-items: center; gap: .35rem; padding: .3rem .55rem; color: var(--cream); background: var(--ink); font: 700 1.125rem/1.1 var(--font-data); }
-.fixture-score span { color: var(--on-dark-muted); }
+.fixture-score { display: grid; inline-size: max-content; min-inline-size: 5.875rem; min-block-size: 3.125rem; gap: .15rem .65rem; padding: .3rem .55rem; color: var(--cream); background: var(--ink); font: 700 1.125rem/1.1 var(--font-data); }
+.fixture-score-side { display: flex; align-items: baseline; justify-content: space-between; gap: .2rem .55rem; white-space: nowrap; }
+.fixture-score-label { inline-size: 5ch; color: var(--on-dark-muted); font-size: .6875rem; }
+.fixture-score-club { font-size: 1.25em; }
+.fixture-score-ordered { position: relative; grid-template-columns: repeat(2, 1fr); }
+.fixture-score-ordered::after { position: absolute; inset-block: .3rem; inset-inline-start: 50%; width: 1px; background: var(--on-dark-line); content: ""; }
+.fixture-score-ordered .fixture-score-side { display: grid; grid-template-rows: auto 1fr; align-items: end; justify-items: center; justify-content: stretch; }
+.fixture-score-ordered .fixture-score-label { text-align: center; }
 .fixture-chevron { color: var(--muted); }
 .fixture-details[open] .fixture-chevron { transform: rotate(180deg); }
 .fixture-extra { padding: .75rem .85rem 1rem; border-top: 1px solid var(--line); }
@@ -95,6 +102,14 @@
   .fixture-summary { grid-template-columns: minmax(0, 1fr) 1.125rem; }
   .fixture-facts { grid-column: 1; }
   .fixture-chevron { grid-column: 2; grid-row: 1 / span 2; }
+  .fixture-with-score .fixture-summary { grid-template: "identity outcome" auto "meta outcome" 1fr / minmax(0, 1fr) auto; align-items: start; gap: .3rem .7rem; }
+  .fixture-with-score summary.fixture-summary { grid-template: "identity outcome chevron" auto "meta outcome chevron" 1fr / minmax(0, 1fr) auto 1.125rem; }
+  .fixture-with-score .fixture-identity { grid-area: identity; }
+  .fixture-with-score .fixture-facts { display: contents; }
+  .fixture-with-score .fixture-meta { grid-area: meta; gap: .2rem .6rem; }
+  .fixture-with-score .fixture-chevron { grid-area: chevron; align-self: center; }
+  .fixture-with-score .fixture-outcome { grid-area: outcome; flex-direction: column-reverse; align-items: flex-end; justify-self: end; margin-inline-start: 0; }
+  .fixture-with-score .fixture-status { max-inline-size: 12ch; text-align: end; }
 }
 @media (max-width: 540px) {
   .league-heading { padding-bottom: 1rem; }
@@ -104,4 +119,9 @@
   .league-filter, .league-pager { width: 100%; }
   .league-pager select { padding-inline: .35rem; font-size: .8125rem; }
   .league-table-hint { display: block; }
+}
+@media (max-width: 380px) {
+  .fixture-with-score .fixture-summary { grid-template-areas: "identity outcome" "meta meta"; }
+  .fixture-with-score summary.fixture-summary { grid-template-areas: "identity outcome chevron" "meta meta chevron"; }
+  .fixture-with-score .fixture-score { min-inline-size: 5.25rem; column-gap: .375rem; padding-inline: .375rem; }
 }

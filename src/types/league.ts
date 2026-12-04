@@ -3,6 +3,7 @@ export interface LeagueFixture {
   team: string;
   opponent: string;
   date: string;
+  host?: "home" | "away" | null;
   time: string | null;
   venue: string | null;
   address: string | null;

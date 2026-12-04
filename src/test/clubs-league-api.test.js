@@ -15,7 +15,10 @@ beforeEach(async () => {
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllEnvs(); });
 
 it("loads the configured workbook server-side and returns only public data", async () => {
-  const buffer = await createLeagueWorkbookBuffer();
+  const buffer = await createLeagueWorkbookBuffer(sheet => {
+    sheet.getCell("K1").value = "Host";
+    sheet.getCell("K2").value = "Visitante";
+  });
   const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(Response.json(config)).mockResolvedValueOnce(new Response(buffer));
   const res = response();
   await handler({ method: "GET" }, res);
@@ -23,7 +26,7 @@ it("loads the configured workbook server-side and returns only public data", asy
   const data = res.json.mock.calls[0][0];
   expect(data.fixtures).toHaveLength(2);
   expect(JSON.stringify(data)).not.toContain("private");
-  expect(data.fixtures[0].won).toBeNull();
+  expect(data.fixtures[0]).toMatchObject({ host: "away", won: null });
   expect(fetch.mock.calls[1][0]).toMatch(url + "?league_refresh=");
   expect(fetch.mock.calls[1][1]).not.toHaveProperty("headers.Authorization");
   fetch.mockResolvedValueOnce(Response.json({ ...config, documents: { clubs_league_data: url + "?v=2" } })).mockResolvedValueOnce(new Response(buffer));
