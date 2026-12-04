@@ -8,7 +8,7 @@ import { LEGAL_COPY } from "../content/legal";
 
 const Footer = () => {
   const { t } = useTranslation();
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const language = languageFromPath(pathname) ?? "es";
   const page = pageFromPath(pathname) ?? "home";
   const copy = LEGAL_COPY[language];
@@ -35,20 +35,23 @@ const Footer = () => {
           </a>
         </div>
       </div>
-      <nav className="shell footer-legal" aria-label={copy.navigation}>
-        {LEGAL_PAGES.map((legalPage) => (
-          <Link key={legalPage} to={languagePath(language, legalPage)}>
-            {copy.pages[legalPage].title}
-          </Link>
-        ))}
-      </nav>
-      <nav className="shell footer-languages" aria-label={t("nav.language")}>
-        {LANGUAGES.map((language) => (
-          <Link key={language} to={languagePath(language, page)} hrefLang={language} lang={language}>
-            {LANGUAGE_NAMES[language]}
-          </Link>
-        ))}
-      </nav>
+      <div className="shell footer-secondary">
+        <nav className="footer-legal" aria-label={copy.navigation}>
+          {LEGAL_PAGES.map((legalPage) => (
+            <Link key={legalPage} to={languagePath(language, legalPage)} aria-current={page === legalPage ? "page" : undefined}>
+              {copy.pages[legalPage].title}
+            </Link>
+          ))}
+        </nav>
+        <nav className="footer-languages" aria-label={t("nav.language")}>
+          {LANGUAGES.map((locale) => (
+            <Link key={locale} to={languagePath(locale, page) + (page === "league" ? hash : "")} hrefLang={locale} lang={locale}
+              aria-current={locale === language ? "page" : undefined}>
+              {LANGUAGE_NAMES[locale]}
+            </Link>
+          ))}
+        </nav>
+      </div>
     </footer>
   );
 };
