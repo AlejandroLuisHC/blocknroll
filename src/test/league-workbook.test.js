@@ -5,9 +5,24 @@ import { createLeagueWorkbookBuffer as variant } from "./helpers/league-workbook
 it("reads the supported format with fictitious Excel dates and times, preserving missing results and lineups", async () => {
   const data = await parseLeagueWorkbook(await variant());
   expect(data.fixtures).toHaveLength(2);
-  expect(data.fixtures[0]).toMatchObject({ date: "2030-11-02", time: "10:00", opponent: "Club de prueba Norte", won: null, lost: null, pairs: [null, null, null] });
+  expect(data.fixtures[0]).toMatchObject({ date: "2030-11-02", time: "10:00", opponent: "Club de prueba Norte", host: null, won: null, lost: null, pairs: [null, null, null] });
   expect(data.fixtures[1]).toMatchObject({ date: "2030-11-03", time: "10:00", venue: "Pista de prueba Sur" });
   expect(data.standings).toEqual([]);
+}, 15000);
+
+it("imports optional host values without changing the club-relative score", async () => {
+  const { fixtures } = await parseLeagueWorkbook(await variant((sheet) => {
+    sheet.getCell("K1").value = " HOST ";
+    sheet.getCell("K2").value = " local ";
+    sheet.getCell("K3").value = " VISITANTE ";
+    sheet.getCell("F3").value = 0;
+    sheet.getCell("G3").value = 3;
+    sheet.addRow(["2030-11-04", null, "Equipo ficticio", null, "Rival sin host"]);
+    const unknown = sheet.addRow(["2030-11-05", null, "Equipo ficticio", null, "Rival con host desconocido"]);
+    unknown.getCell(11).value = "Sin confirmar";
+  }));
+  expect(fixtures.map((fixture) => fixture.host)).toEqual(["home", "away", null, null]);
+  expect(fixtures[1]).toMatchObject({ won: 0, lost: 3 });
 }, 15000);
 
 it("preserves a genuine zero and partial scores, and reads amended pair names with trailing-space headers", async () => {

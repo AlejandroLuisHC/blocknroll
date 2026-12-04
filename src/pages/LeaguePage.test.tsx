@@ -11,7 +11,7 @@ const base = { date: "2099-11-21", time: null, venue: null, address: null, won: 
 const data: LeagueData = {
   season: { startsOn: "2026-09", endsOn: "2027-09" }, standings: [],
   fixtures: [
-    { ...base, id: "1", team: "Femenino", opponent: "Club de prueba Norte" },
+    { ...base, id: "1", team: "Femenino", opponent: "Club de prueba Norte", host: "home" },
     { ...base, id: "2", team: "Masculino", opponent: "Club de prueba Sur", date: "2020-11-21", won: 0, lost: 3, round: "1" },
     { ...base, id: "3", team: "Femenino", opponent: "Club pendiente", date: "2020-11-22" },
   ],
@@ -29,6 +29,7 @@ it("filters teams, distinguishes pending scores from zero, and hides empty lineu
   show();
   const agenda = await screen.findByRole("region", { name: "Próximos encuentros" });
   const fixture = within(agenda).getByText("Club de prueba Norte").closest("li")!;
+  expect(within(fixture).getByText("Local")).toBeVisible();
   expect(within(fixture).queryByText(/Jornada/)).not.toBeInTheDocument();
   await user.click(within(fixture).getByText("Club de prueba Norte"));
   expect(fixture.querySelector("details")).toHaveAttribute("open");
@@ -122,7 +123,7 @@ it("shows an empty published season without inventing fixtures or standings", as
 
 it("keeps postponed fixtures in the agenda and displays partial scores, directions and lineups", async () => {
   vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ ...data, fixtures: [
-    { ...base, id: "postponed", team: "Equipo ficticio", opponent: "Club aplazado", date: "2020-11-21", status: "postponed", won: null, lost: 2,
+    { ...base, id: "postponed", team: "Equipo ficticio", opponent: "Club aplazado", date: "2020-11-21", status: "postponed", won: null, lost: 2, host: "away",
       time: "10:30", venue: "Pista ficticia", address: "Dirección ficticia", phase: "Fase de prueba", round: "2", pairs: ["Pareja ficticia", null, null] },
     { ...base, id: "partial", team: "Equipo ficticio", opponent: "Club parcial", won: 1, lost: null, round: "3" },
     { ...base, id: "cancelled", team: "Equipo ficticio", opponent: "Club cancelado", date: "2020-11-20", status: "cancelled", won: 0, lost: 3 },
@@ -141,7 +142,8 @@ it("keeps postponed fixtures in the agenda and displays partial scores, directio
   expect(within(fixture).getByText("Fase de prueba")).toBeVisible();
   const metadata = within(fixture).getByText("Jornada 2").parentElement!;
   expect(within(metadata).getByText("10:30")).toBeInTheDocument();
-  expect(within(fixture).getByText("Partidos. Block n’ Roll: Pendiente. Club aplazado: 2.")).toBeInTheDocument();
+  expect(within(fixture).getByText("Partidos. Club aplazado: 2. Block n’ Roll: Pendiente.")).toBeInTheDocument();
+  expect(fixture.querySelector(".fixture-score-club")).toHaveTextContent("—");
   expect(within(fixture).getByRole("link", { name: "Cómo llegar" })).toHaveAttribute("href", "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("Pista ficticia · Dirección ficticia"));
   expect(within(fixture).getByText("Pareja ficticia")).toBeInTheDocument();
   await user.click(screen.getByRole("link", { name: "Resultados" }));
@@ -209,12 +211,13 @@ it("links directly to results and retains the agenda month across browser histor
 });
 
 it.each([
-  { language: "ca", path: "/ca/lliga-clubs", month: "Mes", next: "Mes següent", round: "Jornada 1" },
-  { language: "en", path: "/en/clubs-league", month: "Month", next: "Next month", round: "Round 1" },
-] as const)("localizes results navigation in $language", async ({ language, path, month, next, round }) => {
+  { language: "ca", path: "/ca/lliga-clubs", month: "Mes", next: "Mes següent", round: "Jornada 1", rival: "Rival" },
+  { language: "en", path: "/en/clubs-league", month: "Month", next: "Next month", round: "Round 1", rival: "Opp." },
+] as const)("localizes the scoreboard and results navigation in $language", async ({ language, path, month, next, round, rival }) => {
   vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json(data));
   show(`${path}#league-results`, language);
   expect(await screen.findByText(round)).toBeInTheDocument();
+  expect(screen.getAllByText(rival, { selector: ".fixture-score-label" })).toHaveLength(2);
   expect(screen.getByRole("combobox", { name: month })).toHaveValue("2020-11");
   expect(screen.getByRole("button", { name: next })).toHaveAttribute("aria-disabled", "true");
 });
@@ -238,11 +241,41 @@ it("opens and focuses the highlighted fixture in its month and respects the sele
 
   await user.click(screen.getByRole("button", { name: /Último resultado.*Club de prueba Sur/ }));
   expect(router.state.location.hash).toBe("#league-results");
-  expect(document.getElementById("league-fixture-2")).toHaveAttribute("open");
-  expect(document.getElementById("league-fixture-2")?.querySelector("summary")).toHaveFocus();
+  expect(document.getElementById("league-fixture-2")).toHaveFocus();
+  expect(document.getElementById("league-fixture-2")?.closest("li")?.querySelector("details")).toBeNull();
 
   await user.selectOptions(screen.getByRole("combobox", { name: "Equipo" }), "Masculino");
   await user.click(screen.getByRole("button", { name: /Próximo encuentro.*Club de diciembre/ }));
   expect(screen.getByRole("combobox", { name: "Mes" })).toHaveValue("2099-12");
   expect(document.getElementById("league-fixture-4")).toHaveAttribute("open");
+});
+
+it.each([
+  { host: "home", condition: "Local", expected: ["BnR0", "Rival3"] },
+  { host: "away", condition: "Visitante", expected: ["Rival3", "BnR0"] },
+  { host: null, condition: null, expected: ["BnR0", "Rival3"] },
+] as const)("shows the same labelled final score in the row and shortcut for host $host", async ({ host, condition, expected }) => {
+  vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ ...data, fixtures: [
+    { ...base, id: "final", team: "Equipo ficticio", opponent: "Club ficticio", date: "2020-11-21", host,
+      won: 0, lost: 3, venue: "Pista ficticia", phase: "Fase final", pairs: ["Pareja ficticia"] },
+  ] }));
+  const user = userEvent.setup();
+  show("/liga-clubes#league-results");
+  const results = within(await screen.findByRole("region", { name: "Resultados" }));
+  const fixture = results.getByText("Club ficticio").closest("li")!;
+  const shortcut = screen.getByRole("button", { name: /Último resultado.*Club ficticio/ });
+  expect(within(fixture).queryByText("Partidos")).not.toBeInTheDocument();
+  for (const element of [fixture, shortcut]) {
+    const score = element.querySelector(".fixture-score");
+    expect(score?.classList.contains("fixture-score-ordered")).toBe(Boolean(host));
+    expect(Array.from(score?.querySelectorAll(".fixture-score-side") ?? [], side => side.textContent)).toEqual(expected);
+    expect(score?.querySelector(".fixture-score-club")).toHaveTextContent("0");
+  }
+  expect(fixture.querySelector(".fixture-host")?.textContent ?? null).toBe(condition);
+  await user.click(shortcut);
+  expect(fixture.querySelector("details")).toHaveAttribute("open");
+  expect(within(fixture).getByText("Fase final")).toBeVisible();
+  expect(within(fixture).getByText("Pareja ficticia")).toBeVisible();
+  expect(within(fixture).queryByText("Pista ficticia")).not.toBeInTheDocument();
+  expect(within(fixture).queryByRole("link", { name: "Cómo llegar" })).not.toBeInTheDocument();
 });
