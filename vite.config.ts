@@ -7,6 +7,7 @@ function localPages(): Plugin {
   return {
     name: "blocknroll-local-pages",
     configureServer(server) {
+      const { CLUBS_LEAGUE_FILE: leagueFile } = loadEnv(server.config.mode, server.config.root, "CLUBS_LEAGUE_FILE");
       server.middlewares.use((req, res, next) => {
         const path = req.originalUrl?.split("?")[0];
         if (path !== "/es" && path !== "/es/") return next();
@@ -22,10 +23,10 @@ function localPages(): Plugin {
       // Run the same server parser locally. A local file is an explicit dev-only preview override.
       server.middlewares.use("/api/clubs-league", async (req, res) => {
         try {
-          if (process.env.CLUBS_LEAGUE_FILE) {
+          if (leagueFile) {
             const { readFile } = await import("node:fs/promises");
             const { parseLeagueWorkbook } = await server.ssrLoadModule("/lib/league-workbook.js");
-            const { fixtures, standings } = await parseLeagueWorkbook(await readFile(process.env.CLUBS_LEAGUE_FILE));
+            const { fixtures, standings } = await parseLeagueWorkbook(await readFile(leagueFile));
             res.setHeader("Content-Type", "application/json");
             res.end(JSON.stringify({ fixtures, standings, season: { startsOn: null, endsOn: null } }));
           } else {

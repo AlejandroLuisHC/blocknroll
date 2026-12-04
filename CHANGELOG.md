@@ -1,4 +1,20 @@
 # Changelog
+## [0.9.0] (2026-12-04)
+### Features
+
+- Enhance LeaguePage with fixture details and navigation improvements
+  - Refactored LeaguePage to include new components for fixture score and shortcuts.
+  - Added MonthPager for month selection and improved fixture listing with FixtureList.
+  - Implemented detailed view for fixtures with expandable sections for additional information.
+  - Enhanced navigation with useLocation and useNavigate for better URL management.
+  - Updated styles for improved layout and responsiveness in league components.
+- Style: update league styles for better layout and accessibility
+
+### Fixes
+- Correct navbar styles and footer layout
+  - Updated navbar styles for better hover effects and current page indication.
+  - Refined footer layout for better spacing and alignment of links.
+
 ## [0.8.0] (2026-12-02)
 ### Features
 

@@ -60,6 +60,8 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 4.75rem; scrollbar-color: var(--violet) var(--cream); scrollbar-gutter: stable; }
 body { margin: 0; font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.55; background: var(--cream); color: var(--ink); }
+#root { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
+#main-content { flex: 1; }
 ::selection { background: var(--violet); color: var(--cream); }
 h1, h2, h3, p, dl, dd, figure { margin: 0; }
 h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.14; letter-spacing: -.005em; text-transform: uppercase; text-wrap: balance; }
