@@ -16,7 +16,7 @@ const LanguageSelector = () => {
         const language = event.target.value as SiteLanguage;
         void i18n.changeLanguage(language);
         const page = pageFromPath(location.pathname) ?? "home";
-        navigate(languagePath(language, page) + (page === "home" ? location.hash : ""));
+        navigate(languagePath(language, page) + (page === "home" || page === "league" ? location.hash : ""));
       }}
     >
       <option value="es" lang="es">Español</option>

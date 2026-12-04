@@ -17,8 +17,6 @@
 .legal-details dt { color: var(--muted); font: 700 .875rem/1.45 var(--font-data); }
 .legal-details dd { margin-top: .15rem; overflow-wrap: anywhere; }
 .legal-related { display: flex; flex-wrap: wrap; gap: .5rem 2rem; margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); }
-.footer-legal { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--on-dark-line); }
-.footer-legal a { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: 1rem; }
 .contact-privacy { margin-top: 1rem; padding-top: .75rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .875rem; line-height: 1.5; }
 .contact-privacy p + p { margin-top: .375rem; }
 .contact-privacy a { color: var(--violet); overflow-wrap: anywhere; }
