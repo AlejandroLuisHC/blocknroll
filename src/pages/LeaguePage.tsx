@@ -11,7 +11,7 @@ const locale = { es: "es-ES", ca: "ca-ES", en: "en-GB" };
 const barcelonaDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid" });
 const barcelonaTime = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 const complete = (fixture: LeagueFixture) => fixture.won !== null && fixture.lost !== null;
-const fixtureDetailsId = (id: string) => `league-fixture-${id}`;
+const fixtureRowId = (id: string) => `league-fixture-${id}`;
 const views = [
   { section: "calendar", label: "agenda", id: "league-calendar" },
   { section: "results", label: "results", id: "league-results" },
@@ -28,9 +28,18 @@ function teamCategory(label: string | null) {
 
 function FixtureScore({ fixture, language }: { fixture: LeagueFixture; language: SiteLanguage }) {
   const copy = LEAGUE_COPY[language];
+  const club = { label: "BnR", name: CLUB_NAME, score: fixture.won, isClub: true };
+  const rival = { label: copy.rival, name: fixture.opponent, score: fixture.lost, isClub: false };
+  const sides = fixture.host === "away" ? [rival, club] : [club, rival];
+  const ordered = fixture.host === "away" || fixture.host === "home";
   return <>
-    <span className="sr-only">{`${copy.games}. ${CLUB_NAME}: ${fixture.won ?? copy.pending}. ${fixture.opponent}: ${fixture.lost ?? copy.pending}.`}</span>
-    <span className="fixture-score" aria-hidden="true">{fixture.won ?? "—"}<span>–</span>{fixture.lost ?? "—"}</span>
+    <span className="sr-only">{`${copy.games}. ${sides.map(({ name, score }) => `${name}: ${score ?? copy.pending}.`).join(" ")}`}</span>
+    <span className={ordered ? "fixture-score fixture-score-ordered" : "fixture-score"} aria-hidden="true">
+      {sides.map(({ label, score, isClub }) => <span className="fixture-score-side" key={label}>
+        <span className="fixture-score-label">{label}</span>
+        <span className={isClub ? "fixture-score-club" : undefined}>{score ?? "—"}</span>
+      </span>)}
+    </span>
   </>;
 }
 
@@ -48,6 +57,7 @@ function FixtureShortcut({ fixture, language, isResult, onOpen }: {
       {isResult ? <FixtureScore fixture={fixture} language={language} /> : <span className="league-shortcut-time">
         <time dateTime={fixture.date}>{date.format(new Date(fixture.date))}</time>
         {fixture.time && <time dateTime={fixture.time}>{fixture.time}</time>}
+        {fixture.host && <span className="fixture-host">{fixture.host === "home" ? copy.homeSide : copy.awaySide}</span>}
       </span>}
     </span>
   </button>;
@@ -57,42 +67,45 @@ function Fixture({ fixture, language, today }: { fixture: LeagueFixture; languag
   const copy = LEAGUE_COPY[language];
   const status = fixture.status ?? (complete(fixture) ? "final" : fixture.date < today ? "pendingResult" : "scheduled");
   const hasScore = status !== "cancelled" && (fixture.won !== null || fixture.lost !== null);
+  const showVenue = status !== "final";
   const location = [fixture.venue, fixture.address].filter(Boolean).join(" · ");
   const lineup = fixture.pairs.flatMap((pair, index) => pair?.trim() ? [{ pair, number: index + 1 }] : []);
+  const expandable = showVenue || fixture.phase || lineup.length > 0;
+  const summary = <>
+    <span className="fixture-identity">
+      <span className="fixture-team">{fixture.team}</span>
+      <span className="fixture-opponent"><span className="fixture-vs">{copy.vs} </span>{fixture.opponent}</span>
+    </span>
+    <span className="fixture-facts">
+      <span className="fixture-meta">
+        {fixture.round && <span>{copy.round} {fixture.round}</span>}
+        <span className="fixture-time">
+          <Clock3 size={15} aria-hidden="true" />
+          {fixture.time ? <time dateTime={fixture.time}>{fixture.time}</time> : copy.timePending}
+        </span>
+        {fixture.host && <span className="fixture-host">{fixture.host === "home" ? copy.homeSide : copy.awaySide}</span>}
+      </span>
+      <span className="fixture-outcome">
+        {(!hasScore || status !== "final") && <span className="fixture-status" data-status={status}>{copy[status]}</span>}
+        {hasScore && <FixtureScore fixture={fixture} language={language} />}
+      </span>
+    </span>
+  </>;
   return (
-    <li className="league-fixture" data-team-category={teamCategory(fixture.team)}>
-      <details className="fixture-details" id={fixtureDetailsId(fixture.id)}>
+    <li className={hasScore ? "league-fixture fixture-with-score" : "league-fixture"} data-team-category={teamCategory(fixture.team)}>
+      {expandable ? <details className="fixture-details" id={fixtureRowId(fixture.id)}>
         <summary className="fixture-summary">
-          <span className="fixture-identity">
-            <span className="fixture-team">{fixture.team}</span>
-            <span className="fixture-opponent"><span className="fixture-vs">{copy.vs} </span>{fixture.opponent}</span>
-          </span>
-          <span className="fixture-facts">
-            <span className="fixture-meta">
-              {fixture.round && <span>{copy.round} {fixture.round}</span>}
-              <span className="fixture-time">
-                <Clock3 size={15} aria-hidden="true" />
-                {fixture.time ? <time dateTime={fixture.time}>{fixture.time}</time> : copy.timePending}
-              </span>
-            </span>
-            <span className="fixture-outcome">
-              {(!hasScore || status !== "final") && <span className="fixture-status" data-status={status}>{copy[status]}</span>}
-              {hasScore && <span className="fixture-result">
-                <FixtureScore fixture={fixture} language={language} />
-                <span aria-hidden="true">{copy.games}</span>
-              </span>}
-            </span>
-          </span>
+          {summary}
           <ChevronDown className="fixture-chevron" size={18} aria-hidden="true" />
         </summary>
         <div className="fixture-extra">
           {fixture.phase && <p className="fixture-phase">{fixture.phase}</p>}
-          <div className="fixture-location">
+          {showVenue && <div className="fixture-location">
             <p className="fixture-venue"><MapPin size={16} aria-hidden="true" /><span>{location || copy.venuePending}</span></p>
             {location && <a className="text-link" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}`} target="_blank" rel="noopener noreferrer">
               {copy.directions}<ArrowUpRight size={15} aria-hidden="true" />
             </a>}
-          </div>
+          </div>}
           {lineup.length > 0 && <>
             <p className="fixture-lineup-label">{copy.lineup}</p>
             <dl className="fixture-lineup">
@@ -100,7 +113,7 @@ function Fixture({ fixture, language, today }: { fixture: LeagueFixture; languag
             </dl>
           </>}
         </div>
-      </details>
+      </details> : <div className="fixture-summary" id={fixtureRowId(fixture.id)} tabIndex={-1}>{summary}</div>}
     </li>
   );
 }
@@ -212,12 +225,12 @@ export default function LeaguePage({ language, headingRef }: { language: SiteLan
     if (ready && hash === `#${id}`) {
       const fixtureId = requestedFixture.current;
       requestedFixture.current = null;
-      const details = fixtureId ? document.getElementById(fixtureDetailsId(fixtureId)) : null;
-      if (details instanceof HTMLDetailsElement) {
-        details.open = true;
-        const summary = details.querySelector("summary");
-        summary?.scrollIntoView?.({ block: "start", behavior: "instant" });
-        summary?.focus({ preventScroll: true });
+      const row = fixtureId ? document.getElementById(fixtureRowId(fixtureId)) : null;
+      if (row) {
+        if (row instanceof HTMLDetailsElement) row.open = true;
+        const target = row.querySelector("summary") ?? row;
+        target.scrollIntoView?.({ block: "start", behavior: "instant" });
+        target.focus({ preventScroll: true });
         return;
       }
       navigationRef.current?.scrollIntoView?.({ block: "start", behavior: "instant" });
